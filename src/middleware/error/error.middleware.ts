@@ -12,7 +12,7 @@ function errorMiddleware(
 
     const status = error.status || 500;
     const message = error.message || "Internal Server Error";
-    console.log("Is it me")
+    // console.log("Is it me")
     
     res.status(status).send(
       {

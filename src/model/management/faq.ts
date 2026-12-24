@@ -10,4 +10,4 @@ import { model, Schema } from 'mongoose';
      { timestamps : true }
  );
  
- export default model<any>('faq', FaqSchema)
+ export default model<any>('Faq', FaqSchema)

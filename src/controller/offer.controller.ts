@@ -1,0 +1,127 @@
+import { Router, Request, Response, NextFunction } from "express"
+import IController from "@/interfaceIController"
+import OfferService from "@/service/offer.service";
+import mongoose from "mongoose";
+import { errorProps, responseFormat } from "@/utils/response-format";
+
+
+class OfferController implements IController {
+
+    public path = '/offer';
+    public router = Router();
+    private offerService = new OfferService();
+
+
+    constructor()
+    {
+        this.initializeRoutes()
+    }
+
+    private initializeRoutes(): void
+    {
+        this.router.get(`${this.path}`, this.offers)
+
+        this.router.get(`${this.path}/user`, this.userOffer)
+
+        this.router.post(`${this.path}/create`,
+            // validateMiddleware(validate.register),
+            this.create
+        )
+        this.router.put(`${this.path}/cancel`,
+            // validateMiddleware(validate.register),
+            this.cancelOffer
+        )
+    }
+
+    private offers = async (req: Request,
+        res: Response,
+        next: NextFunction
+    ) : Promise<Response | void> => {
+        
+        const page = req.query.page
+        const limit = req.query.limit
+
+        const offers = await this.offerService.offers(Number(page), Number(limit));
+        return res.sendSuccess(offers, `All offers`)
+    }
+
+    private userOffer = async (req: Request,
+        res: Response,
+        next: NextFunction
+    ) : Promise<Response | void> => {
+        
+        const page = req.query.page
+        const limit = req.query.limit
+
+        const userOffers = await this.offerService.userOffer(Number(page), Number(limit));
+        return res.sendSuccess(userOffers, `All offers`)
+    }  
+
+    private create = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        
+        const { offer } = req?.body;
+        const NewlyCreated = await this.offerService.create(offer)
+        return res.sendSuccess({}, `${NewlyCreated}`)
+    }  
+
+    private cancelOffer = async (req: Request,
+        res: Response,
+        next: NextFunction
+    ) : Promise<Response | void> => {
+
+        const { offer, status } = req.body
+        const cancelJobOffer = await this.offerService.cancelOffer(offer);
+        return res.sendSuccess({}, cancelJobOffer)
+    }
+
+    private applyForWrk = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        
+        const { user, offer, askingPrice, comment } = req?.body;
+        await this.offerService.applyForWork(user, offer, askingPrice, comment)
+        return res.sendSuccess({}, `Offer Submitted`)        
+    }
+
+    private offerRating = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        
+        const { offer, score } = req?.body;
+        await this.offerService.rateOffer(offer, score)
+        return res.sendSuccess({}, `Rating Done`)        
+    }
+
+    private offerReport = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        
+        const { offer, type, comment } = req?.body;
+        await this.offerService.reportOffer(offer, type, comment)
+        return res.sendSuccess({}, `Report Done`)        
+    }
+
+    private authorize = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        
+        const { offer } = req?.body;
+        await this.offerService.authorizeOffer(offer)
+        return res.sendSuccess({}, `Offer approved and notification sent to artisans around`)        
+    }
+
+}
+
+export default OfferController;

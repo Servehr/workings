@@ -1,6 +1,7 @@
 import Company from "@/model/management/company";
 import { paginate } from "@/utils/pagination";
 import { responseFormat } from "@/utils/response-format";
+import { uploadImage } from "@/utils/uploadImage";
 
 
 
@@ -15,24 +16,42 @@ class CompanyService {
          select: '_id name'
        }
        return await paginate(Company, { deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name url', children)    
-           
     }
 
-    public async create(name: string, url: string): Promise<Error | string | any>
+    public async create(company: any): Promise<Error | string | any>
     {
-      await Company.create({ name, url })
-      return name
+      let companyLogo: string = ''
+
+      await uploadImage(company.logo, 'company')
+      .then((response) => {
+         companyLogo = response.secure_url
+      })      
+      company.logo = companyLogo
+      await Company.create({ company })
+      return company.name
     }
 
-    public async update(company: string, name: string, url: string): Promise<Error | string | any>
+    public async update(comp: string, company: any): Promise<Error | string | any>
     {
-      const doesExist = await Company.findOne({ company })
+      let companyLogo: string = ''
+
+      await uploadImage(company.logo, 'company')
+      .then((response) => {
+         companyLogo = response.secure_url
+      })      
+      company.logo = companyLogo
+
+      const doesExist = await Company.findOne({ comp })
       if(!doesExist)
       {
         responseFormat('Result find no match', 400, null)
       }
-      const updateComapny = await Company.findOneAndUpdate({ _id: company }, { $set: { name: name, url: url } }) 
-      return updateComapny?.name
+      const updateComapny = await Company.findOneAndUpdate({ _id: comp }, 
+                                              { $set: 
+                                                  { name: company.name, logo: company.logo, website: company.website, telephone: company.telephone, address: company.address } 
+                                              }
+                                            ) 
+      return updateComapny?.name + ' updated'
     }    
 
     public async removeCompany(company: string): Promise<Error | string | any>

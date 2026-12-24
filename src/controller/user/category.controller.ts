@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import IController from "@/interfaceIController";
 import authenticateMiddleware from "@/middleware/validation/authenticated.middleware";
-import CategoryService from "@/service/management/category.service";
+import ArtisanService from "@/service/management/artisan.service";
 
 
 class CategoryController implements IController {
@@ -9,7 +9,7 @@ class CategoryController implements IController {
     public path = '/'
 
     public router = Router();
-    private categoryService = new CategoryService();
+    private artisanService = new ArtisanService();
 
     constructor()
     {
@@ -18,7 +18,7 @@ class CategoryController implements IController {
 
     private initializeRoutes(): void
     {
-        this.router.get(`${this.path}categories`, authenticateMiddleware, this.categories)
+        this.router.get(`${this.path}artisans`, authenticateMiddleware, this.categories)
     }
     
     private categories = async(
@@ -27,7 +27,7 @@ class CategoryController implements IController {
         next: NextFunction
     ): Promise<Response | void> => 
     {
-        // const allUsers = await this.categoryService.categories()
+        // const allUsers = await this.artisanService.categories()
         //return res.sendSuccess(allUsers, ``)
     }
 

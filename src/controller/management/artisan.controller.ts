@@ -1,15 +1,15 @@
 import { Router, Request, Response, NextFunction } from "express"
 import IController from "@/interfaceIController"
-import CategoryService from "@/service/management/category.service";
+import ArtisanService from "@/service/management/artisan.service";
 import mongoose from "mongoose";
 import { errorProps, responseFormat } from "@/utils/response-format";
 
 
-class CategoryController implements IController {
+class ArtisanController implements IController {
 
-    public path = '/category';
+    public path = '/artisan';
     public router = Router();
-    private categoryService = new CategoryService();
+    private artisanService = new ArtisanService();
 
 
     constructor()
@@ -19,7 +19,7 @@ class CategoryController implements IController {
 
     private initializeRoutes(): void
     {
-        this.router.get(`${this.path}`, this.categories)
+        this.router.get(`${this.path}`, this.artisans)
 
         this.router.post(`${this.path}/create`,
             // validateMiddleware(validate.register),
@@ -43,7 +43,7 @@ class CategoryController implements IController {
         )
     }
 
-    private categories = async (req: Request,
+    private artisans = async (req: Request,
         res: Response,
         next: NextFunction
     ) : Promise<Response | void> => {
@@ -51,8 +51,8 @@ class CategoryController implements IController {
         const page = req.query.page
         const limit = req.query.limit
         
-        const categories = await this.categoryService.categories(Number(page), Number(limit))
-        return res.sendSuccess(categories, `All categories`)
+        const artisans = await this.artisanService.artisans(Number(page), Number(limit))
+        return res.sendSuccess(artisans, `All Artisan`)
     }
 
     private create = async (
@@ -67,7 +67,7 @@ class CategoryController implements IController {
             {    
                responseFormat('Attempt to all field', 400, null)
             }
-            const NewlyCreated = await this.categoryService.create(name, description)
+            const NewlyCreated = await this.artisanService.create(name, description)
             return res.sendSuccess({}, `${NewlyCreated} created`)
             
         } catch (error: any) {
@@ -85,13 +85,13 @@ class CategoryController implements IController {
     ): Promise<Response | void> => {
         try 
         {
-            const { category, name, description } = req?.body
-            if(!mongoose.isValidObjectId(category)) 
+            const { artisan, name, description } = req?.body
+            if(!mongoose.isValidObjectId(artisan)) 
             {    
-               responseFormat('Invalid parameter passed', 400, null)
+               responseFormat('Invalid parameter passed Q', 400, null)
             } else {
-                await this.categoryService.update(category, name.toLowerCase(), description.toLowerCase())
-                return res.sendSuccess({}, `Category updated`)
+                await this.artisanService.update(artisan, name.toLowerCase(), description.toLowerCase())
+                return res.sendSuccess({}, `Artisan updated`)
             }
         } catch (error: any) {
             
@@ -108,12 +108,12 @@ class CategoryController implements IController {
     ): Promise<Response | void> => {
         try 
         {
-            const { category } = req?.body
-            if(!mongoose.isValidObjectId(category) || !category) 
+            const { artisan } = req?.body
+            if(!mongoose.isValidObjectId(artisan) || !artisan) 
             { 
                 responseFormat('Invalid parameter passed', 400, null)
             } else {
-                const deetedAt = await this.categoryService.remove(category)
+                const deetedAt = await this.artisanService.remove(artisan)
                 return res.sendSuccess({}, `${deetedAt} deleted`)
             }
         } catch (error: any) {
@@ -131,13 +131,13 @@ class CategoryController implements IController {
     ): Promise<Response | void> => {
         try 
         {
-            const { category } = req?.body
-            if(!mongoose.isValidObjectId(category) || !category) 
+            const { artisan } = req?.body
+            if(!mongoose.isValidObjectId(artisan) || !artisan) 
             {    
                responseFormat('Invalid parameter passed', 400, null)
                
             } else {
-                const deetedAt = await this.categoryService.restore(category)
+                const deetedAt = await this.artisanService.restore(artisan)
                 return res.sendSuccess({}, `${deetedAt} restored`)
             }
         } catch (error: any) {
@@ -155,13 +155,13 @@ class CategoryController implements IController {
     ): Promise<Response | void> => {
         try 
         {
-            const { category } = req?.body
-            if(!mongoose.isValidObjectId(category) || !category) 
+            const { artisan } = req?.body
+            if(!mongoose.isValidObjectId(artisan) || !artisan) 
             {    
                responseFormat('Invalid parameter passed', 400, null)
 
             } else {
-                const deetedAt = await this.categoryService.delete(category)
+                const deetedAt = await this.artisanService.delete(artisan)
                 return res.sendSuccess({}, `${deetedAt} permanently deleted`)
             }
         } catch (error: any) {
@@ -175,4 +175,4 @@ class CategoryController implements IController {
 
 }
 
-export default CategoryController;
+export default ArtisanController;

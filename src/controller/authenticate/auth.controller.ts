@@ -6,7 +6,8 @@ import { IsAuthenticated } from "@/middleware/isAuthenticated"
 import { createToken } from "@/helper/token"
 import { ValidateNewUser } from "@/validations/auth/ValidateNewUser"
 import { CreateUserDto } from "@/validations/auth/dto/create-user.dto"
-import { errorProps } from "@/utils/response-format"
+import { errorProps, errorResponse } from "@/utils/response-format"
+import user from "@/model/user"
 
 
 
@@ -28,7 +29,7 @@ class AuthController implements IController {
             this.testing
         )
         this.router.post(`${this.path}/register`,
-            ValidateNewUser(CreateUserDto),
+            // ValidateNewUser(CreateUserDto),
             this.register
         )
         this.router.post(`${this.path}/login`,
@@ -56,8 +57,23 @@ class AuthController implements IController {
             // validateMiddleware(validate.login),
             this.logout
         )
-        this.router.post(`${this.path}/is-user-in-session`, IsAuthenticated, this.isInSession
+        this.router.post(`${this.path}/is-user-in-session`, 
+            IsAuthenticated, 
+            this.isInSession
         )
+        this.router.post(`${this.path}/create-staff`, 
+            IsAuthenticated, 
+            this.createStaff
+        )
+        this.router.post(`${this.path}/modify-staff`, 
+            IsAuthenticated, 
+            this.modifyStaff
+        )
+        this.router.post(`${this.path}/act-on-staff`, 
+            IsAuthenticated, 
+            this.actionOnStaff
+        )
+
     }
 
     private testing = async (
@@ -79,10 +95,10 @@ class AuthController implements IController {
             const { 
                     firstname, surname, phone, email, password, category, ninImage, passportImage
             } = req?.body
-            
+            // console.log(req?.body)
             let userType: string = category?.toLowerCase()
             await this.authService.register(
-               firstname, surname, phone, email, password, userType, ninImage, passportImage
+               firstname, surname, phone, email, password, category, ninImage, passportImage
             )
             return res.sendSuccess({}, 'Registration successful, activation mail has been sent to you');
 
@@ -102,23 +118,7 @@ class AuthController implements IController {
         try {
             const { email, password } = req.body
             const newUser = await this.authService.login(email, password)
-
-            let token = createToken(newUser)
-            const data: { message: string, data: object, statusCode: number } = 
-            {
-               message: 'Authentication successful',
-               data: {
-                  user: { 
-                    id: newUser?._id,
-                    firstname: newUser?.firstname,
-                    surname: newUser?.surname
-                  },
-                  token: token
-               },
-               statusCode: 200
-            }
-            return res.sendSuccess(data, `Authentication Successful`);
-
+            return res.sendSuccess(newUser, `Authentication Successful`);
         } catch (error: any) {
 
             let err = JSON.parse(error.message)
@@ -241,8 +241,57 @@ class AuthController implements IController {
             const { errMsg, code, data } = errorProps(err)
             res.sendError(errMsg, code, data)          
         }
+    }
 
+    private createStaff = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<any> => {
 
+        try 
+        {
+           const { staff } = req?.body;
+           const newStaff = await this.authService.creatStaff(staff)   
+           return res.sendSuccess(newStaff, ""); 
+
+        } catch (error) {
+            errorResponse(res, error)   
+        }
+    }
+
+    private modifyStaff = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<any> => {
+
+        try 
+        {
+           const { staff } = req?.body;
+           const modifiedStaff = await this.authService.modifyStaff(staff)   
+           return res.sendSuccess(modifiedStaff, ""); 
+
+        } catch (error) {
+            errorResponse(res, error)   
+        }
+    }
+
+    private actionOnStaff = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<any> => {
+
+        try 
+        {
+           const { user, status } = req?.body;
+           const action = await this.authService.actOnStaff(user, status)   
+           return res.sendSuccess(action, ""); 
+
+        } catch (error) {
+            errorResponse(res, error)   
+        }
     }
 
 

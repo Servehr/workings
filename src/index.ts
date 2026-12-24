@@ -2,10 +2,9 @@ import 'dotenv/config';
 import 'module-alias/register';
 import App from './app';
 import validateEnv from '@/utils/validateEnv';
-import UserTypeController from './controller/authorize/user.type.controller';
 import AuthController from './controller/authenticate/auth.controller';
 import ProfileController from './controller/user/profile.controller';
-import CategoryController from './controller/management/Category.controller';
+import ArtisanController from './controller/management/artisan.controller';
 import DepartmentController from './controller/management/department.controller';
 import RoleController from './controller/management/role.controller';
 import RexourceController from './controller/management/rexource.controller';
@@ -20,6 +19,7 @@ import LgaController from './controller/management/location/lga.controller';
 import NotificationController from './controller/settings/notification.controller';
 import UserController from './controller/management/user.controller';
 import AboutController from './controller/cms/about.controller';
+import UserTypeController from './controller/management/user-type.controller';
 
 validateEnv();
 
@@ -28,7 +28,7 @@ const app = new App(
         new UserTypeController(),
         new AuthController(),
         // new ProfileController(),
-        new CategoryController(),
+        new ArtisanController(),
         new DepartmentController(),
         new RoleController(),
         new RexourceController(),

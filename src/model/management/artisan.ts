@@ -1,7 +1,7 @@
 import mongoose, { model, Schema } from 'mongoose';
 
  
-const CategorySchema = new Schema(
+const ArtisanSchema = new Schema(
     { 
         divisions:      [  { type: mongoose.Schema.Types.ObjectId, ref: 'Division', default: [] }  ],
         name:           {   type : String, maxlength : 130, unique : true, required : [true, 'Category name is required'] },
@@ -11,4 +11,4 @@ const CategorySchema = new Schema(
     { timestamps : true }
 );
 
-export default model<any>('Category', CategorySchema) 
+ export default model<any>('Category', ArtisanSchema) 

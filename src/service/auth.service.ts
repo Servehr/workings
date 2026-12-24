@@ -1,7 +1,9 @@
 import Token from "@/helper/token";
 import IUser from "@/interfaceIUser";
+import Role from "@/model/management/role";
 import User, { saltRounds } from "@/model/user";
 import bcrypt from 'bcrypt';
+import mongoose from "mongoose";
 import { sendEmailToUser } from "@/helper/sendemail";
 import ActivateAccount from "@/model/activate-account";
 import { random } from "@/helper/random";
@@ -11,14 +13,14 @@ import ResetPasswordHistory from "@/model/reset-password-history";
 import { sendEmailToUserForgot } from "@/helper/send-email-forgot";
 import { responseFormat } from "@/utils/response-format";
 import { uploadImages } from "@/utils/uploadImages";
+import UserType from "@/model/user-type.model";
 
 
 
 
 class AuthService {
 
-    
-    public async register(                              
+    public async register(                          
         firstname: string,
         surname: string,
         phone: string,
@@ -29,6 +31,12 @@ class AuthService {
         passportImage: string
     ): Promise<IUser | Error | String>
     {
+      const doesUserTypeExist = await UserType.findById(userType);
+      if(!doesUserTypeExist)
+      {
+        responseFormat(`Invalid parameter passed for role ${doesUserTypeExist}`, 400, null)
+      }
+
       let imgs: string[] = []
       const registrationImages: { image: string, folder: string }[] = [{ image: ninImage, folder: 'nin' }, { image: passportImage, folder: 'passport' }]
       
@@ -54,12 +62,12 @@ class AuthService {
       const randomValues: string = random.character(60)
       const activation_url: string = BACKEND_URL+'auth/activate-account/'+randomValues
 
-      const nin = imgs[0]
-      const passport = imgs[1]
+      const nin = imgs[0][0]
+      const passport = imgs[0][1]
 
       const newUser = await User.create({ firstname, surname, phone, email, password, userType, nin, passport })
       const activate = await ActivateAccount.create({ userId: newUser?._id, hashString: randomValues })
-      await User.updateOne({ _id: newUser?._id }, { $set: { activateAccount: activate?._id } })
+      await User.updateOne({ _id: newUser?._id }, { $set: { activateAccount: activate?._id, role: userType } })
 
       Object.assign(newUser, { url: activation_url})
        
@@ -96,35 +104,29 @@ class AuthService {
     public async login(email: string, password: string): Promise<any>
     {
       const user = await User.findOne({ email })
-      if(!user)
+      if(!user || user === null || user === undefined)
       {
-         let RESPONSE: { message: string, statusCode: number, data: any } = {
-           message: 'Invalid email or password',
-           statusCode: 404,
-           data: null
-         }
-         throw new Error(JSON.stringify(RESPONSE))
+        responseFormat('Invalid username or password', 400, null)
+        return false
       }
 
-      if(await user.isValidPassword(password))
+      if(await user?.isValidPassword(password))
       {
         let token = Token.createToken(user)
         Object.assign(user, { token: token})
-        const { _id, firstname, surname, status } = user 
         
-        const u: any = { _id, firstname, surname, token }
+        const { _id, firstname, surname, status, userType, passport } = user
+        const userSet = await UserType.findOne({ name: userType }).select('name -_id');
+        const uType = userSet?.name?.toLowerCase()
+        const u: any = { _id, firstname, surname, token, uType, passport }
 
         const Status: string[] = ['pending', 'suspended', 'exited', 'scrutiney']
         if(Status?.includes(status))
         {
-           let RESPONSE: { message: string, statusCode: number } = {
-           message: 'Account is '+ status,
-           statusCode: 404
-         }
-         throw new Error(JSON.stringify(RESPONSE))
+          const message = 'Account is '+ status
+          responseFormat(message, 400, null)
         }
         return u
-        
       } else {
          responseFormat('Invalid email or password', 400, null)
       }      
@@ -253,6 +255,58 @@ class AuthService {
       let fullname: string = `${Uzer?.firstname} ${Uzer?.surname}`
       let msg: string = `${fullname} successfuly changed password`
       return msg
+    }
+
+    public async creatStaff(staff: { user: string, firstname: string, surname: string, phone: string, email: string, department: string })
+    {
+      const Uzer = await User.findOne({ _id: staff?.user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }
+      const newStaff = await User.create(staff)
+      return newStaff?.firstname + ' ' + newStaff?.surname
+    }
+
+    public async modifyStaff(staff: { user: string, firstname: string, surname: string, phone: string, email: string, department: string })
+    {
+      const Uzer = await User.findOne({ _id: staff?.user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }
+      const staffToUpdate = await User.findOneAndUpdate({ _id: staff?.user }, { $set: { firstname: staff?.firstname, surname: staff?.surname, phone: staff?.phone, email: staff?.email, department: staff?.department } })
+      return staffToUpdate?.firstname + ' ' + staffToUpdate?.surname + ' updated'
+    }
+
+    public async actOnStaff(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }
+      const staffToUpdate = await User.findOneAndUpdate({ _id: user }, { $set: { status: status } })
+      return staffToUpdate?.firstname + ' ' + staffToUpdate?.surname + ' ' + status
+    }
+
+    public async assignRoleToUser(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }      
+    }
+
+    public async withDrawRoleFromUser(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }
+      
     }
 
 }

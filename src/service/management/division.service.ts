@@ -1,4 +1,4 @@
-import Category from "@/model/management/category";
+import Artisan from "@/model/management/artisan";
 import Division from "@/model/management/division";
 import { paginate } from "@/utils/pagination";
 import { responseFormat } from "@/utils/response-format";
@@ -17,10 +17,10 @@ class DivisionService {
        return await paginate(Division, { category: category, deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name description', null)
     }
 
-    public async create(category: string, name: string, description: string): Promise<Error | string | any>
+    public async create(artisan: string, name: string, description: string): Promise<Error | string | any>
     {
-       const division = await Division.create({ category, name, description })
-       await Category.findByIdAndUpdate(category, 
+       const division = await Division.create({ artisan, name, description })
+       await Artisan.findByIdAndUpdate(artisan, 
          { $push: { divisions: division?._id } }, 
          { new: true }
        )
@@ -71,13 +71,13 @@ class DivisionService {
        {
           responseFormat('Invalid request passed', 400, null)
        }
-       const Categ = await Category.findOne({ _id: category })
+       const Categ = await Artisan.findOne({ _id: category })
        if(!Categ)
        {
           responseFormat('Invalid request passed', 400, null)
        }
        await Division.deleteOne({ _id: division })       
-       await Category.findByIdAndUpdate(category, 
+       await Artisan.findByIdAndUpdate(category, 
         { $pull: { divisions: division } }, 
         { new: true }
        )

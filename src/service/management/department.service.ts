@@ -1,4 +1,6 @@
+
 import Department from "@/model/department";
+import Role from "@/model/management/role";
 import Privilege from "@/model/privilege";
 import { paginate } from "@/utils/pagination";
 import { responseFormat } from "@/utils/response-format";
@@ -19,6 +21,12 @@ class DepartmentService {
       return await paginate(Department, { deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name description', null)    
     }
 
+    public async departmntsAndRoles(): Promise<Error | string | any>
+    {
+       const dept = await Department.find().select('_id name')
+       const role = await Role.find().select('_id name')
+       return { dept, role }
+    }
 
     public async create(name: string, description: string): Promise<Error | string | any>
     {

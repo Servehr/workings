@@ -41,11 +41,11 @@ class PlanService {
 
        for (let index = 0; index < hightlightToUpdate.length; index++) 
        {
-         if(hightlightToUpdate[index]?.line === highlight)
+         if(hightlightToUpdate.highlights[index]?.line === highlight)
          {
             hightlightPosition = index
-            highlightStatus = hightlightToUpdate[index]?.status
-            highlightContent = hightlightToUpdate[index]?.content
+            highlightStatus = hightlightToUpdate.highlights[index]?.status
+            highlightContent = hightlightToUpdate.highlights[index]?.content
          }         
        }   
        const toUpdate = `hightlightToUpdate.${hightlightPosition}`
@@ -66,12 +66,12 @@ class PlanService {
        let highlightContent: string = ''
        let highlightLine: string = ''
 
-       for (let index = 0; index < hightlightToUpdate.length; index++) 
+       for (let index = 0; index < hightlightToUpdate.highlights.length; index++) 
        {
-         if(hightlightToUpdate[index]?.line === highlight)
+         if(hightlightToUpdate.highlights[index]?.line === highlight)
          {
             hightlightPosition = index
-            highlightContent = hightlightToUpdate[index]?.content
+            highlightContent = hightlightToUpdate.highlights[index]?.content
          }         
        }   
        const toUpdate = `hightlightToUpdate.${hightlightPosition}`
@@ -93,12 +93,12 @@ class PlanService {
        let highlightContent: string = ''
        let highlightLine: string = ''
 
-       for (let index = 0; index < hightlightToUpdate.length; index++) 
+       for (let index = 0; index < hightlightToUpdate.highlights.length; index++) 
        {
-         if(hightlightToUpdate[index]?.line === highlight)
+         if(hightlightToUpdate.highlights[index]?.line === highlight)
          {
             hightlightPosition = index
-            highlightContent = hightlightToUpdate[index]?.content
+            highlightContent = hightlightToUpdate.highlights[index]?.content
          }         
        }   
        const toUpdate = `hightlightToUpdate.${hightlightPosition}`
@@ -115,15 +115,14 @@ class PlanService {
          responseFormat('Invalid request passed', 400, null)         
        }
 
-       for (let index = 0; index < hightlightToUpdate.length; index++) 
+       for (let index = 0; index < hightlightToUpdate.highlights.length; index++) 
        {
-         if(hightlightToUpdate[index]?.line === highlight)
+         if(hightlightToUpdate.highlights[index]?.line === highlight)
          {
-            // splice here
+            hightlightToUpdate.highlights[index].splice(index, 1)
          }         
        }   
-       return 
-        
+       return         
     }
     
 

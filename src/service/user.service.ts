@@ -1,7 +1,8 @@
 
 import Department from "@/model/department";
 import User from "@/model/user";
-import UserType from "@/model/userType.model"
+import Role from "@/model/management/role"
+import UserType from "@/model/user-type.model"
 import Newsletter from "@/model/newsletter";
 import { paginate } from "@/utils/pagination";
 import fastForm from "@/model/management/fast-response"
@@ -30,7 +31,6 @@ class UserService {
       //     },
       //     { name: 1, description: 1 }
       //  ) 
-    
     }
 
 
@@ -239,6 +239,105 @@ class UserService {
       
     //   res.json(result);
     // };
+
+    public async Staffs()
+    {
+       return await User.find({ userType: 'admin' }, '_id firstname surname phone email status passport role department')
+       .populate(
+          [
+            { path: 'department', select: '_id name' },
+            { path: 'role', select: '_id name' }
+          ]
+        );
+    }
+
+    // {[x: string]: string; firstname: string, surname: string, phone: string, email: string, department: string }
+    public async addStaff(user: { firstname: string, surname: string, phone: string, email: string, department: string })
+    {
+      const doesDepartmentExist = await Department.findById(user?.department)
+      if(!doesDepartmentExist)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }
+      const adminRole = Role.findOne({ name: 'admin' })
+      Object.assign(user, { userType: 'admin' })
+      Object.assign(user, { password: 'password' })
+
+      // console.log(user)
+      // return user
+
+      const newUser = await User.create(user)
+      await User.findOneAndUpdate({ _id: newUser._id }, { $set: { status: 'active' } })
+      return newUser?.firstname + ' ' + newUser?.surname + ' ' + ' successfully created'
+    }
+
+    public async updateStaff(user: { user: string, firstname: string, surname: string, phone: string, email: string, department: string })
+    {
+      const doesUserExist = await User.findById(user?.user)
+      if(!doesUserExist)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }
+
+      const doesDepartmentExist = await Department.findById(user?.department)
+      if(!doesDepartmentExist)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }
+      const newUser = await User.findOneAndUpdate({ _id: user?.user }, { $set: { firstname: user?.firstname, surname: user?.surname, email: user?.email, phone: user?.phone, department: user?.department } })
+      return newUser?.firstname + ' ' + newUser?.surname + ' ' + ' successfully updated'
+    }
+
+    public async act(user: string, status: string)
+    {
+       const u: string = ''
+
+       const doesUserExist = await User.findById(user)
+       if(!doesUserExist)
+       {
+         responseFormat('Invalid parameter passed', 400, null)
+       }
+       await User.findOneAndUpdate({ _id: user }, { $set: { status: status } })
+       return doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' ' + status
+    }
+
+    public async assign(user: string, role: string)
+    {
+      const doesUserExist = await User.findById(user)
+      if(!doesUserExist)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }       
+      const doesRoleExist = await Department.findOne({ _id: role })
+      if(!doesRoleExist)
+      {
+        responseFormat('Invalid role parameter passed', 400, null)
+      } 
+
+      await User.findOneAndUpdate({ _id: user }, { $set: { role: role } })
+      const message: string = doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' has been assigned the ' +  doesRoleExist?.name + ' role'
+      return message
+    }
+
+    public async withdraw(user: string, role: string)
+    {
+      const doesUserExist = await User.findById(user)
+      if(!doesUserExist)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }       
+      const doesRoleExist = await Department.findOne({ _id: role })
+      if(!doesRoleExist)
+      {
+        responseFormat('Invalid role parameter passed', 400, null)
+      } 
+
+      const defaultRole = ''
+
+      await User.findOneAndUpdate({ _id: user }, { $set: { role: defaultRole } })
+      const message: string = doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' has been assigned the ' +  doesRoleExist?.name + ' role'
+      return message
+    }
 
     
 
