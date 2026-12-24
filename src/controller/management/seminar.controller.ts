@@ -29,22 +29,6 @@ class SeminarController implements IController {
             // validateMiddleware(validate.register),
             this.update
         )
-        this.router.put(`${this.path}/hgighlight-update`,
-            // validateMiddleware(validate.register),
-            this.highlightUpdate
-        )
-        this.router.put(`${this.path}/hgighlight-removed`,
-            // validateMiddleware(validate.register),
-            this.removeHighlight
-        )
-        this.router.put(`${this.path}/hgighlight-restored`,
-            // validateMiddleware(validate.register),
-            this.restoredHighlight
-        )
-        this.router.put(`${this.path}/delete-highlight`,
-            // validateMiddleware(validate.register),
-            this.deleteHighlight
-        )
     }
 
     
@@ -72,7 +56,7 @@ class SeminarController implements IController {
             {                
                 responseFormat('Account pending activation', 400, null)
             } else {
-                const NewlyCreated = await this.seminarService.create(plan.toLowerCase())
+                const NewlyCreated = await this.seminarService.create('', '', [{ speaker: '' }])
                 return res.sendSuccess({}, `${NewlyCreated} created`)
             }
         } catch (error: any) {
@@ -106,111 +90,6 @@ class SeminarController implements IController {
             errorResponse(res, error)
         }
     }
-
-    private highlightUpdate = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<Response | void> => {
-        try 
-        {
-            const { plan, hightlight } = req?.body
-            if(!mongoose.isValidObjectId(plan)) 
-            {    
-               responseFormat('Invalid parameter passed', 400, null)
-            }
-
-            if(!hightlight)
-            {                
-                responseFormat('Attempt to all field', 400, null)
-            } else {
-                await this.seminarService.updateHightlight(plan, hightlight)
-                return res.sendSuccess({}, `Plan hightlight updated`)
-            }
-        } catch (error: any) {
-            
-            errorResponse(res, error)
-        }
-    }
-
-    private removeHighlight = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<Response | void> => {
-        try 
-        {
-            const { plan, highlight } = req?.body
-            if(!mongoose.isValidObjectId(plan)) 
-            {    
-               responseFormat('Invalid parameter passed', 400, null)
-            }
-
-            if(!highlight)
-            {                
-                responseFormat('Attempt to all field', 400, null)
-            } else {
-                await this.seminarService.removeHighlight(plan, highlight)
-                return res.sendSuccess({}, `Plan hightlight removed`)
-            }
-        } catch (error: any) {
-            
-            errorResponse(res, error)
-        }
-    }
-
-    private restoredHighlight = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<Response | void> => {
-        try 
-        {
-            const { plan, highlight } = req?.body
-            if(!mongoose.isValidObjectId(plan)) 
-            {    
-               responseFormat('Invalid parameter passed', 400, null)
-            }
-
-            if(!highlight)
-            {                
-                responseFormat('Attempt to all field', 400, null)
-            } else {
-                await this.seminarService.restoreHighlight(plan, highlight)
-                return res.sendSuccess({}, `Plan hightlight restored`)
-            }
-        } catch (error: any) {
-            
-            errorResponse(res, error)
-        }
-    }
-
-    private deleteHighlight = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<Response | void> => {
-        try 
-        {
-          const { plan, highlight } = req?.body
-          if(!mongoose.isValidObjectId(plan)) 
-          {    
-            responseFormat('Invalid parameter passed', 400, null)
-          }
-
-          if(!highlight)
-          {                
-            responseFormat('Attempt to all field', 400, null)
-          } else {
-             await this.seminarService.deleteHighlight(plan, highlight)
-             return res.sendSuccess({}, `Plan hightlight deleted`)
-          }
-        } catch (error: any) {
-            
-            errorResponse(res, error)
-        }
-    }
-
     
 }
 

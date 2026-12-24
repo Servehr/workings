@@ -29,10 +29,6 @@ class JobController implements IController {
             // validateMiddleware(validate.register),
             this.cancelJob
         )
-        this.router.get(`${this.path}/status/:status`,
-            // validateMiddleware(validate.register),
-            this.jobStatus
-        )
         this.router.put(`${this.path}/remove`,
             // validateMiddleware(validate.register),
             this.removeJob
@@ -51,18 +47,12 @@ class JobController implements IController {
         res: Response,
         next: NextFunction
     ) : Promise<Response | void> => {
-        const jobs = await this.jobService.jobs();
+        
+        const page = req.query.page
+        const limit = req.query.limit
+
+        const jobs = await this.jobService.jobs(Number(page), Number(limit));
         return res.sendSuccess(jobs, `All jobs`)
-    }
-
-    private jobStatus = async (req: Request,
-        res: Response,
-        next: NextFunction
-    ) : Promise<Response | void> => {
-
-        const status = req.params.status
-        const jobs = await this.jobService.jobStatus(status);
-        return res.sendSuccess(jobs, `All ${status} job`)
     }
 
     private cancelJob = async (req: Request,

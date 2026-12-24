@@ -63,7 +63,7 @@ class CompanyController implements IController {
         try 
         {
             const { name, logo } = req?.body;
-            const NewlyCreated = await this.companyService.create(name, logo)
+            const NewlyCreated = await this.companyService.create(name)
             return res.sendSuccess({}, `${NewlyCreated}`)
 
         } catch (error: any) {
@@ -79,12 +79,12 @@ class CompanyController implements IController {
     ): Promise<Response | void> => {
         try 
         {
-            const { company, name, logo } = req?.body;
+            const { comp, company } = req?.body;
             if(!mongoose.isValidObjectId(company)) 
             {    
                responseFormat('Invalid parameter passed', 400, null)
             }
-            const updated = await this.companyService.update(company, name, logo)
+            const updated = await this.companyService.update(comp, company)
             return res.sendSuccess({}, `${updated}`)
 
         } catch (error: any) {

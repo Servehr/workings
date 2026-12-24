@@ -33,7 +33,7 @@ class App {
     {
         const { BASE_URL, DB, ORIGIN } = process.env;
         
-        this.express.use(express.json())
+        this.express.use(express.json({ limit: '2gb' }))
         this.express.use(cookieParser())
         this.express.use(bodyParser.json())
 
@@ -71,7 +71,11 @@ class App {
         //     },
         //   })
         // ) 
-        // *************************************************8   
+        // *************************************************
+        
+        // Increase URL-encoded payload limit if sending via form-urlencoded
+        // this.express.use({ limit: '50mb', extended: true, parameterLimit: 50000 })
+        this.express.use(express.urlencoded({ limit: '2gb', extended: true, parameterLimit: 2000 }))
         
         this.express.use(morgan('dev'))
         this.express.use(express.urlencoded({ extended: false }))

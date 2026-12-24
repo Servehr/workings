@@ -44,6 +44,10 @@ class DepartmentController implements IController {
             // validateMiddleware(validate.register),
             this.roles
         )
+        this.router.get(`${this.path}/roles`,
+            // validateMiddleware(validate.register),
+            this.deptAndRole
+        )
     }
 
     private departments = async (req: Request,
@@ -200,7 +204,22 @@ class DepartmentController implements IController {
             const { errMsg, code, data } = errorProps(err)
             res.sendError(errMsg, code, data)
         }
-    }      
+    }
+    
+    private deptAndRole = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        try 
+        {
+           const deptRole = await this.departmentService.departmntsAndRoles()
+           console.log(deptRole)
+           return res.sendSuccess(deptRole, 'Department and roles')    
+        } catch (error) {
+            
+        }
+    }
 
 }
 

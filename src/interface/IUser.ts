@@ -12,6 +12,7 @@ export default interface IUser extends Document
     lastLoggedIn: string;
     token: string;
     role: string;
+    passport: string;
     deletedAt: Date;
 
     isValidPassword(password: string): Promise<Error | boolean>

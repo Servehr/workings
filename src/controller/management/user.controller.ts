@@ -2,7 +2,7 @@ import { Router, Request, Response, NextFunction } from "express"
 import IController from "@/interfaceIController"
 import UserService from "@/service/user.service";
 import mongoose from "mongoose";
-import { errorProps, responseFormat } from "@/utils/response-format";
+import { errorProps, errorResponse, responseFormat } from "@/utils/response-format";
 
 class UserController implements IController {
 
@@ -58,6 +58,18 @@ class UserController implements IController {
             // validateMiddleware(validate.register),
             this.subscribers
         )   
+        this.router.get(`${this.path}/staffs`, this.staffs)
+
+        this.router.post(`${this.path}/create-staff`, this.addUser)
+
+        this.router.put(`${this.path}/update-staff`, this.updateStaff)
+
+        this.router.put(`${this.path}/act`, this.actOnStaff)
+
+        this.router.put(`${this.path}/assign`, this.assign)
+
+        this.router.put(`${this.path}/widthraw`, this.withdraw)
+        
         this.router.get(`${this.path}/:user`,
             // validateMiddleware(validate.register),
             this.searchUser
@@ -317,7 +329,8 @@ class UserController implements IController {
             const { errMsg, code, data } = errorProps(err)
             res.sendError(errMsg, code, data)
         }
-    }    
+    }
+
     private fastResponse = async (
         req: Request,
         res: Response,
@@ -337,7 +350,112 @@ class UserController implements IController {
            const { errMsg, code, data } = errorProps(err)
            res.sendError(errMsg, code, data)
         }
-    }    
+    } 
+    
+    private staffs = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => 
+    {
+        try
+        {
+            const staffs = await this.userService.Staffs()
+            return res.sendSuccess(staffs, '')
+
+        } catch (error: any) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private addUser = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+
+        try 
+        {
+            const { user } = req?.body
+            const newUser = await this.userService.addStaff(user)
+            return res.sendSuccess({}, newUser)  
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private updateStaff = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+
+        try 
+        {           
+           const { user } = req?.body
+           const updateStaff = await this.userService.updateStaff(user)
+           return res.sendSuccess({}, updateStaff)
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private actOnStaff = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        try 
+        {
+        
+           const { user, status } = req?.body
+           const act = await this.userService.act(user, status)
+           return res.sendSuccess({}, act)
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private assign = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        try 
+        {        
+           const { user, role } = req?.body
+           const assign = await this.userService.assign(user, role)
+           return res.sendSuccess({}, assign)
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private withdraw = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        try 
+        {        
+           const { user, role } = req?.body
+           const withdraw = await this.userService.withdraw(user, role)
+           return res.sendSuccess({}, withdraw)
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
 
 
 }

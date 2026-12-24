@@ -18,7 +18,7 @@ class BlogService {
             { path: 'comments', select: '_id name description', populate: { path: 'Users', select: '_id firstname surname' } }
          ]
       }
-      return await paginate(Blog, { deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name highlight content', children)    
+      return await paginate(Blog, { deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id title content', children)    
     }
 
 
@@ -31,21 +31,21 @@ class BlogService {
                model: 'User',
                select: '_id firstname surname'
             },
-            // {
-            //    path: 'comment',
-            //    model: 'Comment',
-            //    select: '_id comment',
-            //    populate: { path: 'User', select: '_id firstname surname' }
-            // }
+            {
+               path: 'comment',
+               model: 'Comment',
+               select: '_id comment',
+               populate: { path: 'User', select: '_id firstname surname' }
+            }
          ]
        ).lean()
     }
-
 
     public async create(title: string, content: string, images: { image: string, folder: string }[]): Promise<Error | string | any>
     {
       const user: string = ''
       let imgs: string[] = []
+
       await uploadImages(images)
       .then((results) => 
       {
@@ -59,6 +59,51 @@ class BlogService {
       }
       await Blog.create({ user, title, content, images: imgs })
       return title
+    }
+
+    public async makeCoverImage(post: string, image: string)
+    {
+      const blogPost = await Blog.findById({ _id: post })
+      const blogPostImages = blogPost.images
+
+      let imagePosition: number  = -1  
+      let imageFaceImage: boolean = false
+      let imageStatus: boolean = false
+      let img: string = ''
+      
+      let hasFaceImage: boolean = false
+
+      for (let index = 0; index < blogPostImages.length; index++) 
+      {
+        if(blogPostImages[index]?.status === true)
+        {
+          imagePosition = index
+          imageStatus = blogPostImages[index]?.status
+          img = blogPostImages[index]?.image
+          imageFaceImage = blogPostImages[index]?.faceImage
+          hasFaceImage = true
+        }         
+      }
+      if(hasFaceImage)
+      {
+        const toUpdate = `images.${imagePosition}`
+        const toUpdateBlogImage = { status: imageStatus, faceImage: false, image: img }
+        await Blog.findOneAndUpdate({ _id: post }, { $set: { [toUpdate]: toUpdateBlogImage } } )
+      }
+
+      for (let index = 0; index < blogPostImages.length; index++) 
+      {
+        if(blogPostImages[index]?.image === image)
+        {
+          imagePosition = index
+          imageStatus = blogPostImages[index]?.status
+          img = blogPostImages[index]?.image
+          imageFaceImage = true
+        }         
+      }   
+      const toUpdate = `images.${imagePosition}`
+      const toUpdateBlogImage = { status: imageStatus, faceImage: imageFaceImage, image: img }
+      await Blog.findOneAndUpdate({ _id: post }, { $set: { [toUpdate]: toUpdateBlogImage } } )
     }
 
     public async updateBlogImage(post: string, image: string): Promise<Error | string | any>
