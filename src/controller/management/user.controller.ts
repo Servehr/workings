@@ -68,7 +68,11 @@ class UserController implements IController {
 
         this.router.put(`${this.path}/assign`, this.assign)
 
-        this.router.put(`${this.path}/widthraw`, this.withdraw)
+        this.router.put(`${this.path}/withdraw`, this.withdraw)
+
+        this.router.put(`${this.path}/administer`, this.administer)
+
+        this.router.get(`${this.path}/dashboard`, this.dashboard)
         
         this.router.get(`${this.path}/:user`,
             // validateMiddleware(validate.register),
@@ -447,14 +451,49 @@ class UserController implements IController {
     ): Promise<Response | void> => {
         try 
         {        
-           const { user, role } = req?.body
-           const withdraw = await this.userService.withdraw(user, role)
+           const { user } = req?.body
+           const withdraw = await this.userService.withdraw(user)
            return res.sendSuccess({}, withdraw)
 
         } catch (error) {
 
             errorResponse(res, error)
         }
+    }
+
+    private administer = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+        try 
+        {        
+           const { user, role } = req?.body
+           await this.userService.restrict(user, role)
+           return res.sendSuccess({}, 'Action successful')
+
+        } catch (error) {
+
+            errorResponse(res, error)
+        }
+    }
+
+    private dashboard = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response | void> => {
+
+        try 
+        {
+            const dashboard = await this.userService.dashboard()
+            return res.sendSuccess(dashboard, "")
+
+        } catch (error) {
+            
+            errorResponse(res, error)
+        }
+
     }
 
 

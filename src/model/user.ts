@@ -4,15 +4,6 @@ import IUser from '@/interfaceIUser';
 
 export const saltRounds = 4;
 
-const adSchema = new Schema(
-    { 
-        name:           {  type: String, default: null },
-        ad:             {  type: String, default: null },
-        status:         {  type : String, enum: ['pending', 'suspended', 'active'], default : "pending", lowercase  : true },
-        createdAt:      {  type : Date, default: null  },
-        expiresAt:      {  type : Date, default: null  }
-    }
-);
 
 const UserSchema = new Schema(
     {
@@ -40,13 +31,14 @@ const UserSchema = new Schema(
         state:           {  type: String, required: [false, 'state is required'] },
         location:        {  type: String, required: [false, 'location is required'] },
         addres:          {  type: String, required: [false, 'addres is required'] },
+        profile:         {  type: mongoose.Schema.Types.ObjectId, ref: 'Profile' },
+        businessDetail:  {  type: mongoose.Schema.Types.ObjectId, ref: 'BusinessDetail' },
         // newsletter:      {
         //                     registered: { type: Boolean, default: false },  
         //                     email:  {  type : String, max : 30, default: null, lowercase  : true, trim  : true, unique: true, required : [true, 'Email is required'] },
         //                  },
         // newsletter:      {  type: mongoose.Schema.Types.ObjectId, ref: 'Newsletter', lowecase: true, default: null },
-        advert:          adSchema,
-        company:         {  type: mongoose.Schema.Types.ObjectId, ref: 'Company' },
+        // company:         {  type: mongoose.Schema.Types.ObjectId, ref: 'Company' },
         deletedAt:       {  type : Date, default : Date.now  },
     },
     { timestamps: true }

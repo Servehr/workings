@@ -279,36 +279,6 @@ class AuthService {
       return staffToUpdate?.firstname + ' ' + staffToUpdate?.surname + ' updated'
     }
 
-    public async actOnStaff(user: string, status: string)
-    {
-      const Uzer = await User.findOne({ _id: user })
-      if(!Uzer)
-      {
-        responseFormat('Error setting new password', 400, null)
-      }
-      const staffToUpdate = await User.findOneAndUpdate({ _id: user }, { $set: { status: status } })
-      return staffToUpdate?.firstname + ' ' + staffToUpdate?.surname + ' ' + status
-    }
-
-    public async assignRoleToUser(user: string, status: string)
-    {
-      const Uzer = await User.findOne({ _id: user })
-      if(!Uzer)
-      {
-        responseFormat('Error setting new password', 400, null)
-      }      
-    }
-
-    public async withDrawRoleFromUser(user: string, status: string)
-    {
-      const Uzer = await User.findOne({ _id: user })
-      if(!Uzer)
-      {
-        responseFormat('Error setting new password', 400, null)
-      }
-      
-    }
-
 }
 
 export default AuthService;
