@@ -69,10 +69,6 @@ class AuthController implements IController {
             IsAuthenticated, 
             this.modifyStaff
         )
-        this.router.post(`${this.path}/act-on-staff`, 
-            IsAuthenticated, 
-            this.actionOnStaff
-        )
 
     }
 
@@ -271,23 +267,6 @@ class AuthController implements IController {
            const { staff } = req?.body;
            const modifiedStaff = await this.authService.modifyStaff(staff)   
            return res.sendSuccess(modifiedStaff, ""); 
-
-        } catch (error) {
-            errorResponse(res, error)   
-        }
-    }
-
-    private actionOnStaff = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<any> => {
-
-        try 
-        {
-           const { user, status } = req?.body;
-           const action = await this.authService.actOnStaff(user, status)   
-           return res.sendSuccess(action, ""); 
 
         } catch (error) {
             errorResponse(res, error)   

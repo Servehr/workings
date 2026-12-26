@@ -243,6 +243,7 @@ class UserService {
     public async Staffs()
     {
        return await User.find({ userType: 'admin' }, '_id firstname surname phone email status passport role department')
+       .sort({ _id: -1 })
        .populate(
           [
             { path: 'department', select: '_id name' },
@@ -298,7 +299,7 @@ class UserService {
          responseFormat('Invalid parameter passed', 400, null)
        }
        await User.findOneAndUpdate({ _id: user }, { $set: { status: status } })
-       return doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' ' + status
+       return status + ' action placed on ' + doesUserExist?.firstname + ' ' + doesUserExist?.surname
     }
 
     public async assign(user: string, role: string)
@@ -319,24 +320,106 @@ class UserService {
       return message
     }
 
-    public async withdraw(user: string, role: string)
+    public async withdraw(user: string)
     {
       const doesUserExist = await User.findById(user)
       if(!doesUserExist)
       {
         responseFormat('Invalid parameter passed', 400, null)
-      }       
-      const doesRoleExist = await Department.findOne({ _id: role })
-      if(!doesRoleExist)
+      }
+
+      const defaultRole = await Role.findOne({ name: 'default' })
+      if(!defaultRole)
       {
-        responseFormat('Invalid role parameter passed', 400, null)
-      } 
+        responseFormat('Withdrawing user role failed', 400, null)
+      }
 
-      const defaultRole = ''
-
-      await User.findOneAndUpdate({ _id: user }, { $set: { role: defaultRole } })
-      const message: string = doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' has been assigned the ' +  doesRoleExist?.name + ' role'
+      await User.findOneAndUpdate({ _id: user }, { $set: { role: defaultRole?._id } })
+      const message: string = doesUserExist?.firstname + ' ' + doesUserExist?.surname + ' has been assigned the least default role'
       return message
+    }
+
+    public async actOnStaff(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }
+      const staffToUpdate = await User.findOneAndUpdate({ _id: user }, { $set: { status: status } })
+      return staffToUpdate?.firstname + ' ' + staffToUpdate?.surname + ' ' + status
+    }
+
+    public async assignRoleToUser(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }      
+    }
+
+    public async withDrawRoleFromUser(user: string, status: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Error setting new password', 400, null)
+      }      
+    }
+
+    public async restrict(user: string, role: string)
+    {
+      const Uzer = await User.findOne({ _id: user })
+      if(!Uzer)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      } 
+      
+      const theRole = await Role.findOne({ _id: role })
+      if(!theRole)
+      {
+        responseFormat('Invalid parameter passed', 400, null)
+      }   
+
+      await User.findOneAndUpdate({ _id: user }, { $set: { role: role } })
+      return
+    }
+
+    public async dashboard(): Promise<Error | string | any>
+    {console.log("++++++")
+      const offers: number = 0
+      const pendingOffer: number = 0
+      const completedTransaction: number = 0
+      const technicians: number = 0
+      const employers: number = 0
+      const promotions: number = 0
+      const tvet: number = 0
+      const agents: number = 0
+      const partners: number = 0
+      const advert: number = 0
+      const users: number = 0
+      const pendingUsers: number = 0
+      const apprentice: number = 0     
+      const blogPost: number = 0
+
+      return [
+        { 'text': 'Offer', 'nos': offers },
+        { 'text': 'Pending Offer', 'nos': pendingOffer },
+        { 'text': 'Completed Transaction', 'nos': completedTransaction },
+        { 'text': 'Technicians', 'nos': technicians },
+        { 'text': 'Employers', 'nos': employers },
+        { 'text': 'Promotions', 'nos': promotions },
+        { 'text': 'Tvet', 'nos': tvet },
+        { 'text': 'Agents', 'nos': agents },
+        { 'text': 'Partners', 'nos': partners },
+        { 'text': 'Advert', 'nos': advert },
+        { 'text': 'Users', 'nos': users },
+        { 'text': 'Pending Users', 'nos': pendingUsers },
+        { 'text': 'Apprentice', 'nos': apprentice },
+        { 'text': 'Blog Post', 'nos': blogPost },
+      ]
+
     }
 
     
