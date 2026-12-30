@@ -11,4 +11,4 @@ const ArtisanSchema = new Schema(
     { timestamps : true }
 );
 
- export default model<any>('Category', ArtisanSchema) 
+ export default model<any>('Artisan', ArtisanSchema) 

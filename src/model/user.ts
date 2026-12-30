@@ -16,7 +16,7 @@ const UserSchema = new Schema(
         userType:        {  type : String, enum: ['guest', 'admin', 'technician'], default : "guest", lowercase  : true },
         lastLoggedIn:    {  type: Date,  default: '' },
         passport:        {  type : String, default: null },
-        first_timer:     {  type: Boolean, default: false  },
+        firstTimer:      {  type: Boolean, default: false  },
         nin:             {  type : String, default: null },
         // skills:          [  {  type: mongoose.Schema.Types.ObjectId, ref: 'Category', required : [true, 'at least a division is required'] }],
         entity:          {  type : String, enum: ['individual', 'company', 'staff', null], default : null, lowercase  : true },
