@@ -65,7 +65,9 @@ class AuthService {
       const nin = imgs[0][0]
       const passport = imgs[0][1]
 
-      const newUser = await User.create({ firstname, surname, phone, email, password, userType, nin, passport })
+
+      const lowerCaseUserType: string = userType.toLowerCase()
+      const newUser = await User.create({ firstname, surname, phone, email, password, lowerCaseUserType, nin, passport })
       const activate = await ActivateAccount.create({ userId: newUser?._id, hashString: randomValues })
       await User.updateOne({ _id: newUser?._id }, { $set: { activateAccount: activate?._id, role: userType } })
 
