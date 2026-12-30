@@ -387,39 +387,66 @@ class UserService {
     }
 
     public async dashboard(): Promise<Error | string | any>
-    {console.log("++++++")
-      const offers: number = 0
-      const pendingOffer: number = 0
-      const completedTransaction: number = 0
-      const technicians: number = 0
-      const employers: number = 0
-      const promotions: number = 0
-      const tvet: number = 0
-      const agents: number = 0
-      const partners: number = 0
-      const advert: number = 0
-      const users: number = 0
-      const pendingUsers: number = 0
-      const apprentice: number = 0     
-      const blogPost: number = 0
+    {
+      const totalOffer: string = '22,000,000'
+      const TotalEarnings: string = '54,000'
+      const completedTransaction: string = '45,000'
+      const TotalPendingTransaction: string = '805,000'
+      const offers: string = '458,659'
+      const pendingOffer: string = '345'
+      const cancelledOffers: string = '1004'
+      const engagements: string = '987'
+      const cancelledEngagement: string = '245'
+      const technicians: string = '420'
+      const employers: string = '3100'
+      const promotions: string = '340'
+      const tvet: string = '100'
+      const agents: string = '210'
+      const partners: string = '12'
+      const advert: string = '450'
+      const users: string = '5,2000'
+      const staffs: string = '46'
+      const pendingUsers: string = '850'
+      const apprentice: string = '400'     
+      const blogPost: string = '235'
 
-      return [
-        { 'text': 'Offer', 'nos': offers },
-        { 'text': 'Pending Offer', 'nos': pendingOffer },
-        { 'text': 'Completed Transaction', 'nos': completedTransaction },
+      const admin = [
+        { 'text': 'Total Offer', 'nos': totalOffer },
+        { 'text': 'Total Earnings', 'nos': TotalEarnings },
+        { 'text': 'Total Completed Transaction', 'nos': completedTransaction },
+        { 'text': 'Total Pending Transaction', 'nos': TotalPendingTransaction },
+        { 'text': 'Offers', 'nos': offers },
+        { 'text': 'Pending Offers', 'nos': pendingOffer },
+        { 'text': 'Cancelled Offer', 'nos': cancelledOffers },
+        { 'text': 'Engagement', 'nos': engagements },
+        { 'text': 'Cancelled Engagement', 'nos': cancelledEngagement },
+        { 'text': 'Promotions', 'nos': promotions },
+        { 'text': 'Advert', 'nos': advert }      
+      ]
+
+      const user = [
         { 'text': 'Technicians', 'nos': technicians },
         { 'text': 'Employers', 'nos': employers },
-        { 'text': 'Promotions', 'nos': promotions },
         { 'text': 'Tvet', 'nos': tvet },
         { 'text': 'Agents', 'nos': agents },
         { 'text': 'Partners', 'nos': partners },
-        { 'text': 'Advert', 'nos': advert },
         { 'text': 'Users', 'nos': users },
+        { 'text': 'Staffs', 'nos': pendingUsers },
         { 'text': 'Pending Users', 'nos': pendingUsers },
         { 'text': 'Apprentice', 'nos': apprentice },
-        { 'text': 'Blog Post', 'nos': blogPost },
+        { 'text': 'Blog Post', 'nos': blogPost },  
       ]
 
+      if(1 > 1)
+      {
+        for (let index = 0; index < user.length; index++) 
+        {
+          admin.push(user[index]) 
+          // Object.assign(admin, { user[index] })          
+        }               
+      }
+
+      return admin
     }
 
     

@@ -5,7 +5,7 @@ const UserType = mongoose.Schema;
 
 const UserTypeSchema = new UserType(
     { 
-        name:           { type : String, maxLength : 25, required : [true, 'Type name is required'] },
+        name:           { type : String, maxLength : 25, lowercase: true, required : [true, 'Type name is required'] },
         abbr:           { type : String, maxLength : 25 },
         slug:           { type : String, maxLength : 50 },
         description:    { type : String, maxLength : 255, required : [true, 'Abbreviation for user type is required'] },

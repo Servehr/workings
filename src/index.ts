@@ -20,6 +20,8 @@ import NotificationController from './controller/settings/notification.controlle
 import UserController from './controller/management/user.controller';
 import AboutController from './controller/cms/about.controller';
 import UserTypeController from './controller/management/user-type.controller';
+import OfferController from './controller/offer.controller';
+
 
 validateEnv();
 
@@ -42,7 +44,8 @@ const app = new App(
         new StateController(),
         new LgaController(),
         new NotificationController(),
-        new AboutController()
+        new AboutController(),
+        new OfferController()
     ], 
     Number(process.env.PORT)
 );

@@ -12,9 +12,9 @@ class DivisionService {
        return await paginate(Division, { deletedAt: null }, { page: page, limit: 30, sort: { _id: -1 } }, '_id category name description', null)
     }
 
-    public async categoryDivision(category: string, page: number, limit: number): Promise<Error | String | any>
+    public async artisanDivision(artisan: string, page: number, limit: number): Promise<Error | String | any>
     {
-       return await paginate(Division, { category: category, deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name description', null)
+       return await paginate(Division, { artisan: artisan, deletedAt: null }, { page: page, limit: limit, sort: { _id: -1 } }, '_id name description', null)
     }
 
     public async create(artisan: string, name: string, description: string): Promise<Error | string | any>

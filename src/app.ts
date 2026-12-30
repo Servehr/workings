@@ -23,8 +23,8 @@ class App {
     {
         this.express = express();
         this.port = port;
-        this.initializeDatabaseConnection();
         this.initializeMiddleware();
+        this.initializeDatabaseConnection();
         this.initializeControllers(controllers);
         this.initializeErrorHandling();
     }
@@ -78,7 +78,7 @@ class App {
         this.express.use(express.urlencoded({ limit: '2gb', extended: true, parameterLimit: 2000 }))
         
         this.express.use(morgan('dev'))
-        this.express.use(express.urlencoded({ extended: false }))
+        // this.express.use(express.urlencoded({ extended: false }))
         this.express.use(compression())
         // this.express.use(this.errorHandler)
 

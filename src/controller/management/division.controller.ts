@@ -25,8 +25,8 @@ class DivisionController implements IController {
             // validateMiddleware(validate.register),
             this.create
         )
-        this.router.get(`${this.path}/category`, 
-            this.categoryDivision
+        this.router.get(`${this.path}/artisan`, 
+            this.artisanDivision
         )
         this.router.put(`${this.path}/update`,
             // validateMiddleware(validate.register),
@@ -58,16 +58,16 @@ class DivisionController implements IController {
         return res.sendSuccess(divisions, `All Division`)
     }
     
-    private categoryDivision = async (req: Request,
+    private artisanDivision = async (req: Request,
         res: Response,
         next: NextFunction
     ) : Promise<Response | void> => {
         
         const page = req.query.page
         const limit = req.query.limit
-        const cateory = req.query.category as string
+        const artisan = req.query.artisan as string
 
-        const divisions = await this.divisionService.categoryDivision(cateory, Number(page), Number(limit))
+        const divisions = await this.divisionService.artisanDivision(artisan, Number(page), Number(limit))
         return res.sendSuccess(divisions, `Division`)
     }
 

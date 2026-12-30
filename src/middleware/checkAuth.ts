@@ -14,12 +14,12 @@ const requireAuth = (req: any, res: any, next: any) => {
         if(token != null && token != undefined && token != "")
         {
             jwt.verify(token, 'inthebegining', (err: any, decodedToken: any) => {
-                if(err)
-                {
-                    res.status(403).json({status : 403, message : "Unauthorized", redirectTo : process.env.url });
-                } else {
-                    next();
-                }
+              if(err)
+              {
+                res.status(403).json({status : 403, message : "Unauthorized", redirectTo : process.env.url });
+              } else {
+                 next();
+              }
             });
         } else {
             res.status(403).json({status : 403, message : "Unauthorized", redirectTo : process.env.url });
