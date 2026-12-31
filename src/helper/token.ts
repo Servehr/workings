@@ -2,8 +2,10 @@ import jwt from 'jsonwebtoken';
 import IToken from "@/interfaceIToken";
 import IUser from '@/interfaceIUser';
 
-export const createToken = (user: IUser) : string => {
-    return jwt.sign({ id: user._id }, process.env.JWT_SECRET as jwt.Secret, {
+export const createToken = (user: IUser) : string => 
+{
+    // const tokenParameter = { userId: user?._id, firstname: user?.firstname, surname: user?.surname, passport: user?.passport, userType: user?.userType }
+    return jwt.sign({ userId: user._id }, process.env.JWT_SECRET as jwt.Secret, {
         expiresIn: '1d',
     });
 };

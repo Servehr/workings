@@ -39,6 +39,7 @@ const OfferSchema = new Schema(
       divisions:    [{  type: mongoose.Schema.Types.ObjectId, ref: 'Division' }],
       amount:       {  type: String, required : [true, 'amount is required']},
       skills:       [ skills ],
+      noOfWorkers:  {  type: Number, Default: 1  },
       information:  {  type: String, required : [true, 'information is required']},
       request:      [{  type: mongoose.Schema.Types.ObjectId, ref: 'OfferRequest', default: 0 }],
       tag:          {  type: String, trim: true, required: [true, 'tag is required'] },

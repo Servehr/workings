@@ -3,6 +3,7 @@ import IController from "@/interfaceIController"
 import OfferService from "@/service/offer.service";
 import mongoose from "mongoose";
 import { errorProps, responseFormat } from "@/utils/response-format";
+import authenticateMiddleware from "@/middleware/validation/authenticated.middleware";
 
 
 class OfferController implements IController {
@@ -14,11 +15,13 @@ class OfferController implements IController {
 
     constructor()
     {
-        this.initializeRoutes()
+       this.initializeRoutes()
     }
 
     private initializeRoutes(): void
     {
+        // this.router.get(`${this.path}`, (req: Request, res: Response, next: NextFunction) =>  authenticateMiddleware(req, res, next), this.offers)
+
         this.router.get(`${this.path}`, this.offers)
 
         this.router.get(`${this.path}/new`, this.userOffer)
@@ -54,8 +57,8 @@ class OfferController implements IController {
         next: NextFunction
     ) : Promise<Response | void> => {
         
-        const page = req.query.page
-        const limit = req.query.limit
+        const page = req.query.page ?? 1
+        const limit = req.query.limit ?? 20
 
         const offers = await this.offerService.offers(Number(page), Number(limit));
         return res.sendSuccess(offers, `All offers`)

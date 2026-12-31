@@ -2,9 +2,9 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 
 export interface IAuthPayload extends JwtPayload 
 {
-  _id: string;
+  userId: string;
   firstname: string;
   surname: string;
-  email: string;
+  passport: string;
   userType: any;
 }

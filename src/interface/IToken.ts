@@ -2,8 +2,11 @@ import { Schema } from "mongoose"
 
 interface IToken extends Object
 {
-    id: Schema.Types.ObjectId,
-    expiresIn: number
+    userId: Schema.Types.ObjectId,
+    firstname: string,
+    surname: string,
+    passport: string,
+    userType: string
 }
 
 export default IToken;

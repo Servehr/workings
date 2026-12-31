@@ -193,7 +193,7 @@ class AuthService {
         Object.assign(user, { url: activation_url})
       }     
 
-      const userId: string = user?._id
+      const userId: string = user?._id!
 
       const resetPswd = await ResetPassword.create({ userId, hashString: hashing })
       if(!resetPswd)

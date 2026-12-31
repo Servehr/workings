@@ -18,6 +18,7 @@ const requireAuth = (req: any, res: any, next: any) => {
               {
                 res.status(403).json({status : 403, message : "Unauthorized", redirectTo : process.env.url });
               } else {
+                 console.log(decodedToken)
                  next();
               }
             });

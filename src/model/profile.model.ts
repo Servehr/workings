@@ -21,7 +21,8 @@ const ProfileSchema = new Schema(
         latitude:       {  type: String, required: [false, 'latitude is required'] },
         country:        {  type: String, required: [false, 'country is required'] },
         state:          {  type: String, required: [false, 'state is required'] },
-        location:       {  type: String, required: [false, 'location is required'] },  
+        location:       {  type: String, required: [false, 'location is required'] },          
+        residentAddress:{  type: String, required: [false, 'your resident address is required'] },
         advert:         adSchema,      
         deletedAt:      {  type : Date, default: null  }
     },
