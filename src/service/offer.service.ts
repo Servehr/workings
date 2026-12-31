@@ -28,7 +28,7 @@ class OfferService {
 
     public async reviewOffer(offer: string): Promise<Error | String | any>
     {
-      const fields: string = 'title amount information request tag floor status approval country state location paymentStatus expiresAt address'
+      const fields: string = 'title amount information request tag floor noOfWorkers status approval country state location paymentStatus expiresAt address'
       
        return await Offer.find({ _id: offer }, fields)
           .populate([

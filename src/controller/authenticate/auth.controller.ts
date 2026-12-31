@@ -156,6 +156,7 @@ class AuthController implements IController {
               {
                 return res.status(500).send('Could not log out')
               }
+              req.user = undefined
               res.clearCookie('connect.sid'); // Clear the session ID cookie from the client
               res.send('Logged out successfully');
            })

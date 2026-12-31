@@ -30,7 +30,7 @@ const UserSchema = new Schema(
         country:         {  type: String, required: [false, 'country is required'] },
         state:           {  type: String, required: [false, 'state is required'] },
         location:        {  type: String, required: [false, 'location is required'] },
-        addres:          {  type: String, required: [false, 'addres is required'] },
+        addres:          {  type: String, required: [false, 'address is required'] },
         profile:         {  type: mongoose.Schema.Types.ObjectId, ref: 'Profile' },
         businessDetail:  {  type: mongoose.Schema.Types.ObjectId, ref: 'BusinessDetail' },
         // newsletter:      {
